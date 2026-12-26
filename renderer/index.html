@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; connect-src 'self' file: data: blob: ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NETRUNNER Panel</title>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="icon" href="../assets/netrunner-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-wipe" viewBox="0 0 24 24"><path d="M4 20h16M7 16l9-9 3 3-9 9H7v-3zM14 9l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-cfg" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20L20 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3zM3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10M7 10l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-up2" viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6M4 4h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10h8M8 13h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM4 16V4h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM12 4v16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-diff" viewBox="0 0 24 24"><path d="M6 3v12M2 9h8M14 19h8M18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9v3a4 4 0 0 1-4 4H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-port" viewBox="0 0 24 24"><path d="M4 8h12l-3-3M20 16H8l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<div id="app">
+  <header id="bar">
+    <button id="sideBtn" class="icon nodrag" title="Панель (Ctrl+Shift+B)"><svg><use href="#i-side"/></svg></button>
+    <div class="brand"><img src="../assets/netrunner-icon.png" alt=""><span>NETRUNNER</span></div>
+    <div id="tabs" class="nodrag" role="tablist"></div>
+    <button id="newTab" class="nodrag" title="Новая вкладка (Ctrl+Shift+T)">+</button>
+    <button id="splitBtn" class="icon nodrag" title="Два терминала рядом (Ctrl+Shift+D)"><svg><use href="#i-split"/></svg></button>
+    <button id="palBtn" class="icon nodrag" title="Все команды (Ctrl+Shift+P)"><svg><use href="#i-search"/></svg></button>
+    <div class="drag-fill"></div>
+  </header>
+
+  <div id="main">
+    <aside id="side">
+      <section>
+        <h3>Проекты</h3>
+        <div id="profiles" class="list"></div>
+      </section>
+      <section>
+        <h3>Сервера <button id="addServer" class="mini" title="Добавить сервер">+</button></h3>
+        <div id="servers" class="list"></div>
+      </section>
+      <section id="agentsSec" hidden>
+        <h3>Агенты <button id="agentNew" class="mini" title="Новый агент">+</button></h3>
+        <div id="agentsList" class="list"></div>
+      </section>
+      <section>
+        <h3>Команды</h3>
+        <div id="quick" class="chips"></div>
+      </section>
+      <section>
+        <h3>Промпты <button id="editPrompts" class="mini" title="Изменить промпты">✎</button></h3>
+        <div id="prompts" class="chips"></div>
+      </section>
+      <div class="side-foot">
+        <button id="micBtn" class="tool" title="Голос (Ctrl+Shift+M) · правый клик — выбрать микрофон"><svg><use href="#i-mic"/></svg><span>Голос</span></button>
+        <button id="maskBtn" class="tool" title="Режим трансляции: прячет IP серверов на экране"><svg><use href="#i-eye"/></svg><span>Скрыть IP</span></button>
+        <button id="wipeBtn" class="tool danger" title="Зачистка (Ctrl+Shift+Delete)"><svg><use href="#i-wipe"/></svg><span>Зачистка</span></button>
+        <button id="cfgBtn" class="tool" title="Настройки"><svg><use href="#i-cfg"/></svg><span>Настройки</span></button>
+      </div>
+    </aside>
+
+    <main id="stage">
+      <div id="bg"></div>
+      <div id="imgTray" hidden>
+        <div class="it-head">
+          <svg><use href="#i-img"/></svg><span id="itCount">картинки</span>
+          <small id="itHint">клик — открыть · пути к картинкам в выводе тоже кликабельны</small>
+          <span class="sp"></span>
+          <button id="itFold" title="Свернуть / развернуть">–</button>
+          <button id="itClear" title="Убрать из ленты">×</button>
+        </div>
+        <div id="itList" class="it-list"></div>
+      </div>
+      <div id="terms"></div>
+      <button id="attachBtn" title="Добавить файл (Ctrl+Shift+O): в обычной вкладке вставит путь, во вкладке сервера загрузит на сервер"><svg><use href="#i-plus"/></svg><span>файл</span></button>
+      <div id="findBar" hidden>
+        <svg><use href="#i-search"/></svg>
+        <input id="findIn" placeholder="поиск в выводе…" spellcheck="false" autocomplete="off">
+        <span id="findCount"></span>
+        <button id="findPrev" title="Выше (Enter)">↑</button><button id="findNext" title="Ниже (Shift+Enter)">↓</button><button id="findClose" title="Закрыть (Esc)">×</button>
+      </div>
+      <div id="askBar" hidden>
+        <div class="ab-q"><b>агент спрашивает</b><span id="abText"></span></div>
+        <div id="abBtns" class="ab-btns"></div>
+      </div>
+      <div id="portHint" hidden></div>
+      <div id="agentsPanel" hidden>
+        <header class="ap-head">
+          <svg><use href="#i-chat"/></svg>
+          <b id="apName">Агент</b>
+          <span id="apRole" class="ap-role"></span>
+          <span class="sp"></span>
+          <select id="apMode" class="ap-btn" title="Что агентам можно делать без вопросов (для всех агентов)">
+            <option value="plan">только читать</option>
+            <option value="acceptEdits">править файлы</option>
+            <option value="bypassPermissions">всё без вопросов</option>
+          </select>
+          <button id="apStop" class="ap-btn danger" title="Остановить агента" hidden>■ стоп</button>
+          <button id="apBcast" class="ap-btn" title="Задача всем агентам сразу">всем</button>
+          <button id="apDel" class="ap-btn danger" title="Удалить агента"><svg><use href="#i-trash"/></svg></button>
+          <button id="apClose" class="ap-btn" title="Закрыть чат (к терминалу)">✕</button>
+        </header>
+        <div id="apLog" class="ap-log"></div>
+        <form id="apForm" class="ap-form">
+          <textarea id="apMsg" rows="1" placeholder="Сообщение агенту…" spellcheck="false" autocomplete="off"></textarea>
+          <button id="apSend" type="submit" title="Отправить (Enter)">▶</button>
+        </form>
+      </div>
+      <button id="changesBtn" title="Что поменял агент — git diff (Ctrl+Shift+G)"><svg><use href="#i-diff"/></svg><span>изменения</span></button>
+      <div id="drop"><div>Отпусти, чтобы вставить путь<small id="dropHint"></small></div></div>
+      <div id="empty">
+        <p class="glitch">NO SIGNAL</p>
+        <p>Открой проект слева или нажми <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></p>
+      </div>
+    </main>
+  </div>
+
+  <footer id="status">
+    <span id="stTab">—</span>
+    <span id="stAgent"></span>
+    <span id="stPorts" hidden></span>
+    <span id="stPriv" hidden><svg><use href="#i-lock"/></svg>приватно</span>
+    <span class="sys">NETRUNNER PANEL</span>
+    <span id="stVoice"></span>
+  </footer>
+</div>
+
+<div id="menu" class="popup" hidden></div>
+
+<dialog id="srvDlg">
+  <form method="dialog" id="srvForm">
+    <h2>Сервер</h2>
+    <div class="grid">
+      <label>Название<input name="name" autocomplete="off" spellcheck="false"></label>
+      <label>Адрес<input name="host" required autocomplete="off" spellcheck="false" placeholder="1.2.3.4 или host.com"></label>
+      <label>Порт<input name="port" type="number" min="1" max="65535" value="22"></label>
+      <label>Пользователь<input name="user" autocomplete="off" spellcheck="false" placeholder="root"></label>
+      <label class="wide">Ключ (необязательно)<input name="identityFile" autocomplete="off" spellcheck="false" placeholder="~/.ssh/id_ed25519"></label>
+      <label class="wide">Прокси
+        <input name="proxy" type="password" autocomplete="off" spellcheck="false" placeholder="socks5://user:pass@ip:port · ip:port:user:pass · user:pass@ip:port · https://…">
+        <small id="proxySaved"></small>
+      </label>
+      <label class="check"><input type="checkbox" name="proxyOff"> отключить прокси (оставить сохранённым, подключаться напрямую)</label>
+      <label class="check"><input type="checkbox" name="noproxy"> убрать сохранённый прокси</label>
+      <label class="check"><input type="checkbox" name="private" checked> приватно: история команд на сервере не пишется</label>
+      <label class="check"><input type="checkbox" name="strictCrypto" checked> только сильное шифрование (пост-квантовый обмен ключами)</label>
+      <label class="check"><input type="checkbox" name="tmux"> держать сессию в tmux: агент работает дальше, если связь оборвалась, и вкладка сама переподключается в ту же сессию</label>
+    </div>
+    <p id="srvMsg" class="msg"></p>
+    <div class="row">
+      <button type="button" id="srvDel" class="danger">Удалить</button>
+      <span class="sp"></span>
+      <button type="button" id="srvTest">Проверить связь</button>
+      <button type="button" id="srvCancel">Отмена</button>
+      <button type="submit" id="srvSave" class="primary">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="upDlg">
+  <h2>Загрузка на <span id="upSrv"></span></h2>
+  <p class="note">Через тот же туннель: SSH-шифрование, прокси сервера, проверка ключа. Когда всё зальётся — пути сами вставятся в чат вкладки сервера, агент сразу их увидит.</p>
+  <ul id="upList"></ul>
+  <div class="row">
+    <button type="button" id="upAdd">Добавить файлы</button>
+    <label class="grow">Папка на сервере<input id="upDir" autocomplete="off" spellcheck="false" placeholder="пусто = домашняя папка · ~/uploads · /root/project"></label>
+  </div>
+  <label class="check"><input type="checkbox" id="upStrip" checked> чистить метаданные (фото, документы, видео) и проверять код на следы</label>
+  <div id="upReport"></div>
+  <div id="upProg" class="prog" hidden><i></i><span></span></div>
+  <div id="upDone" hidden>
+    <div class="ud-h">На сервере:</div>
+    <ul id="upPaths"></ul>
+  </div>
+  <p id="upMsg" class="msg"></p>
+  <div class="row">
+    <button type="button" id="upToChat" hidden><svg><use href="#i-chat"/></svg> В чат</button>
+    <button type="button" id="upCopy" hidden><svg><use href="#i-copy"/></svg> Копировать пути</button>
+    <span class="sp"></span>
+    <button type="button" id="upClose">Закрыть</button>
+    <button type="button" id="upGo" class="primary">Загрузить</button>
+  </div>
+</dialog>
+
+<dialog id="pvDlg">
+  <h2>Проверка приватности · <span id="pvSrv"></span></h2>
+  <p id="pvState" class="note"></p>
+  <ul id="pvRows"></ul>
+  <div id="pvTerm"></div>
+  <div class="row">
+    <button type="button" id="pvLog">Показать лог</button>
+    <span class="sp"></span>
+    <button type="button" id="pvAgain">Проверить ещё раз</button>
+    <button type="button" id="pvClose" class="primary">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="fsDlg">
+  <div class="fs-head">
+    <h2>Файлы · <span id="fsSrv"></span></h2>
+    <div class="fs-crumb">
+      <button id="fsUp" title="Вверх (Backspace)"><svg><use href="#i-back"/></svg></button>
+      <button id="fsHome" title="Домашняя папка">~</button>
+      <div id="fsCrumbs" class="fs-crumbs" title="Клик по пустому месту — ввести путь"></div>
+      <input id="fsPath" spellcheck="false" autocomplete="off" hidden>
+      <input id="fsFilter" class="fs-filter" spellcheck="false" autocomplete="off" placeholder="фильтр…">
+      <label class="check fs-hid"><input type="checkbox" id="fsHidden"> скрытые</label>
+    </div>
+  </div>
+  <p id="fsAuth" class="fs-auth" hidden>
+    <span id="fsAuthMsg"></span>
+    <input id="fsSecret" type="password" placeholder="введи и нажми Enter" autocomplete="off">
+  </p>
+  <div class="fs-body">
+    <div class="fs-left">
+      <div class="fs-cols"><span></span><span data-sort="name">Имя</span><span data-sort="size">Размер</span><span data-sort="mtime">Изменён</span><span></span></div>
+      <div id="fsList" class="fs-list" tabindex="0"></div>
+      <div id="fsDropHint" class="fs-drop">Отпусти — файлы зальются в эту папку</div>
+    </div>
+    <aside id="fsPrev" class="fs-prev"></aside>
+  </div>
+  <p id="fsMsg" class="msg"></p>
+  <div class="row">
+    <button type="button" id="fsNewDir">Новая папка</button>
+    <button type="button" id="fsUpload">Загрузить сюда</button>
+    <button type="button" id="fsToChat" title="Вставить пути выбранного в чат вкладки сервера" disabled><svg><use href="#i-chat"/></svg> В чат</button>
+    <button type="button" id="fsChanges" title="git: что поменялось в этой папке"><svg><use href="#i-diff"/></svg> Изменения</button>
+    <span id="fsSelInfo" class="fs-selinfo"></span>
+    <span class="sp"></span>
+    <button type="button" id="fsRefresh">Обновить</button>
+    <button type="button" id="fsClose" class="primary">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="fsView">
+  <div class="fv-head"><h2 id="fvName"></h2><span id="fvInfo" class="fv-info"></span><span class="sp"></span>
+    <input id="fvFind" class="fv-find" placeholder="найти… (Enter — дальше)" spellcheck="false" autocomplete="off">
+    <label class="check"><input type="checkbox" id="fvWrap"> перенос</label></div>
+  <div id="fvScroll" class="fv-scroll"><pre id="fvNums" class="fv-nums"></pre><pre id="fvBody"></pre></div>
+  <div class="row"><button type="button" id="fvChat"><svg><use href="#i-chat"/></svg> Путь в чат</button><button type="button" id="fvCopy">Копировать текст</button>
+    <span class="sp"></span><button type="button" id="fvDownload">Скачать</button><button type="button" id="fvClose" class="primary">Закрыть</button></div>
+</dialog>
+
+<dialog id="imgDlg" class="lightbox">
+  <div class="lb-head">
+    <span id="lbName" class="lb-name"></span><span id="lbInfo" class="lb-info"></span>
+    <span class="sp"></span>
+    <button type="button" id="lbPrev" title="Предыдущая (←)">‹</button><span id="lbIdx" class="lb-idx"></span><button type="button" id="lbNext" title="Следующая (→)">›</button>
+  </div>
+  <div id="lbStage" class="lb-stage" title="Клик — 100% / вписать"><img id="lbImg" alt=""><span id="lbMsg" class="lb-msg"></span></div>
+  <div class="row">
+    <button type="button" id="lbChat"><svg><use href="#i-chat"/></svg> Путь в чат</button>
+    <button type="button" id="lbCopy"><svg><use href="#i-copy"/></svg> Копировать путь</button>
+    <button type="button" id="lbReload" title="Перечитать файл (если агент его перерисовал)">Обновить</button>
+    <button type="button" id="lbSave">Сохранить…</button>
+    <span class="sp"></span>
+    <button type="button" id="lbClose" class="primary">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="askDlg">
+  <h2 id="askTitle">Ввод</h2>
+  <p id="askMsg" class="msg"></p>
+  <form id="askForm" method="dialog">
+    <input id="askInput" type="password" autocomplete="off" spellcheck="false" placeholder="введи и нажми Enter">
+    <div class="row"><span class="sp"></span><button type="button" id="askCancel">Отмена</button><button type="submit" class="primary">OK</button></div>
+  </form>
+</dialog>
+
+<dialog id="cfgDlg">
+  <h2>Настройки</h2>
+  <div class="cfg-tabs">
+    <button class="cfg-tab active" data-pane="pProfiles">Проекты</button>
+    <button class="cfg-tab" data-pane="pQuick">Команды</button>
+    <button class="cfg-tab" data-pane="pView">Вид</button>
+    <button class="cfg-tab" data-pane="pPriv">Приватность</button>
+    <button class="cfg-tab" data-pane="pPrompts">Промпты</button>
+    <button class="cfg-tab" data-pane="pKeys">Клавиши</button>
+  </div>
+
+  <div class="cfg-pane active" id="pProfiles">
+    <p class="note">Кнопки слева в разделе «Проекты». Каждая открывает вкладку с командой в нужной папке.</p>
+    <div id="profRows" class="rows"></div>
+    <button type="button" id="profAdd" class="add">+ проект</button>
+    <label class="fld">Открывать по умолчанию <select id="profDefault"></select></label>
+  </div>
+
+  <div class="cfg-pane" id="pQuick">
+    <p class="note">Кнопки раздела «Команды». «Отправить» печатает текст в активную вкладку (\r = Enter, \u001b = Esc).</p>
+    <div id="quickRows" class="rows"></div>
+    <button type="button" id="quickAdd" class="add">+ команда</button>
+  </div>
+
+  <div class="cfg-pane" id="pView">
+    <label class="fld">Шрифт, размер <input id="setFontSize" type="number" min="7" max="40"></label>
+    <label class="fld">Шрифт, семейство <input id="setFontFamily" spellcheck="false"></label>
+    <label class="fld">Межстрочный <input id="setLineH" type="number" min="1" max="2" step="0.05"></label>
+    <label class="fld">Яркость своего фона <input id="setBgOpacity" type="range" min="0" max="1" step="0.05"></label>
+    <label class="fld">История строк <input id="setScrollback" type="number" min="500" max="200000" step="500"></label>
+  </div>
+
+  <div class="cfg-pane" id="pPriv">
+    <label class="chk"><input type="checkbox" id="setWipeExit"> затирать временные файлы при выходе</label>
+    <label class="chk"><input type="checkbox" id="setClipExit"> очищать буфер обмена при выходе</label>
+    <label class="chk"><input type="checkbox" id="setMaskIp"> режим трансляции: прятать IP серверов на экране</label>
+    <label class="chk"><input type="checkbox" id="setAutoMask"> включать его автоматически, когда идёт запись или трансляция (OBS, Streamlabs и т.п.)</label>
+    <label class="chk"><input type="checkbox" id="setHideCap"> прятать окно от скриншотов и записи (окно видно тебе, но в снимке/записи — чёрное)</label>
+    <label class="chk"><input type="checkbox" id="setHideCapStream"> прятать от захвата только когда идёт запись/трансляция</label>
+    <label class="chk"><input type="checkbox" id="setStrip"> чистить метаданные файлов при загрузке</label>
+    <label class="chk"><input type="checkbox" id="setMaskSecrets"> прятать токены, ключи и пароли в выводе терминала всегда (в режиме трансляции прячутся всегда, вместе с IP)</label>
+    <label class="chk"><input type="checkbox" id="setRestore"> открывать при запуске вкладки прошлого раза (приватные не запоминаются)</label>
+    <label class="fld">Уведомлять, если вкладка молчит (сек, 0 = выкл) <input id="setIdle" type="number" min="0" max="120"></label>
+    <label class="chk"><input type="checkbox" id="setNotifyPriv"> уведомления без текста (приватно)</label>
+  </div>
+
+  <div class="cfg-pane" id="pPrompts">
+    <p class="note">Кнопки раздела «Промпты»: текст вставляется в чат агента (без Enter — сначала посмотришь). Подстановки: <code>{sel}</code> выделенное в терминале, <code>{clip}</code> буфер обмена, <code>{file}</code> выбрать файл(ы) — на сервер зальются сами, <code>{ask:вопрос}</code> спросить при запуске.</p>
+    <div id="promptRows" class="rows"></div>
+    <button type="button" id="promptAdd" class="add">+ промпт</button>
+  </div>
+
+  <div class="cfg-pane" id="pKeys">
+    <p class="note">Клик по полю и нажми сочетание. Esc — отмена.</p>
+    <div id="keyRows" class="rows"></div>
+  </div>
+
+  <p id="cfgMsg" class="msg"></p>
+  <div class="row">
+    <button type="button" id="cfgRaw">Открыть файл</button>
+    <span class="sp"></span>
+    <button type="button" id="cfgCancel">Отмена</button>
+    <button type="button" id="cfgSave" class="primary">Сохранить</button>
+  </div>
+</dialog>
+
+<dialog id="palDlg" class="palette">
+  <input id="palIn" placeholder="что сделать? вкладка, сервер, команда, промпт…" spellcheck="false" autocomplete="off">
+  <div id="palList" class="pal-list"></div>
+</dialog>
+
+<dialog id="gitDlg">
+  <div class="fv-head"><h2>Изменения</h2><span id="gitWhere" class="fv-info"></span></div>
+  <div class="git-body">
+    <div id="gitFiles" class="git-files" tabindex="0"></div>
+    <pre id="gitDiff" class="git-diff"></pre>
+  </div>
+  <p id="gitMsg" class="msg"></p>
+  <div class="row">
+    <button type="button" id="gitChat"><svg><use href="#i-chat"/></svg> Путь в чат</button>
+    <button type="button" id="gitAsk" title="Вставить агенту просьбу объяснить изменения">Спросить агента</button>
+    <span class="sp"></span>
+    <button type="button" id="gitRefresh">Обновить</button>
+    <button type="button" id="gitClose" class="primary">Закрыть</button>
+  </div>
+</dialog>
+
+<dialog id="portDlg">
+  <h2>Порты · <span id="portSrv"></span></h2>
+  <p class="note">Агент поднял на сервере сайт или API — открой его у себя: порт сервера пробрасывается на 127.0.0.1 твоего компьютера через тот же туннель (наружу ничего не открывается).</p>
+  <ul id="portList"></ul>
+  <div class="row">
+    <label>Порт на сервере<input id="portRemote" type="number" min="1" max="65535" placeholder="3000"></label>
+    <label>У тебя<input id="portLocal" type="number" min="1024" max="65535" placeholder="тот же"></label>
+    <button type="button" id="portAdd" class="primary">Пробросить и открыть</button>
+  </div>
+  <p id="portMsg" class="msg"></p>
+  <div class="row"><span class="sp"></span><button type="button" id="portClose">Закрыть</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="../node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Монохромная тема:
+   монохром (чёрный + бумажно-белый), перспективная сетка-тоннель, RGB-расслоение (красный/циан)
+   как у глитча на арте, мелкий HUD-текст. Цвет — только в сдвиге и статусах.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #08080A;
+  --bg-2: #0D0D10;
+  --bg-3: #17171B;
+  --tab: #1D1D22;
+  --line: #25252B;
+  --line-hi: #3A3A42;
+  --red: #FF3B4E;
+  --red-hi: #FF5566;
+  --cyan: #EDEDEF;            /* «интерактивный» цвет в этой теме — белый */
+  --cyan-dim: #8C8C95;
+  --teal: #3BE3FF;
+  --text: #E4E4E7;
+  --dim: #6E6E77;
+  --yellow: #F2F2F2;
+  --ok: #8CF5C8;
+  --ab: 1px 0 0 rgba(255, 59, 78, .55), -1px 0 0 rgba(59, 227, 255, .55);   /* хроматическая аберрация */
+}
+html, body { background: #050506; }
+
+/* ── рабочая зона: чёрный, сетка-тоннель ── */
+#stage { background: radial-gradient(ellipse 70% 80% at 62% 45%, #141418 0%, #0A0A0C 55%, #050506 100%); overflow: hidden; }
+#stage::before { content: ""; position: absolute; left: -20%; right: -20%; bottom: -10%; height: 62%; pointer-events: none; z-index: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, .11) 1px, transparent 1px) 0 0 / 100% 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, .11) 1px, transparent 1px) 50% 0 / 72px 100%;
+  transform: perspective(420px) rotateX(62deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 85%);
+          mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 85%); }
+#stage::after { content: none; }
+#terms, #drop, #empty, #attachBtn { z-index: 1; }
+#bg { z-index: 0; top: auto; bottom: 0; right: 0; width: min(46vw, 640px); height: 100%;
+  background-repeat: no-repeat; background-position: right bottom; background-size: contain;
+  filter: grayscale(.35) contrast(1.05) drop-shadow(2px 0 0 rgba(255, 59, 78, .35)) drop-shadow(-2px 0 0 rgba(59, 227, 255, .35));
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%), linear-gradient(to top, transparent 0%, #000 12%);
+          mask-image: linear-gradient(to left, #000 35%, transparent 95%), linear-gradient(to top, transparent 0%, #000 12%);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+/* ── шапка: белая линия с красно-циановым сдвигом ── */
+#bar { background: rgba(10, 10, 12, .97); }
+#bar::after { background: linear-gradient(90deg, rgba(255, 255, 255, .85) 0 140px, var(--line) 140px); box-shadow: 0 1px 0 rgba(255, 59, 78, .35), 0 -1px 0 rgba(59, 227, 255, .25); }
+.brand { color: #F2F2F2; text-shadow: var(--ab); letter-spacing: .34em; }
+.brand img { filter: grayscale(1) brightness(1.4); }
+.tab { border-right-color: rgba(37, 37, 43, .8); }
+.tab:hover { background: rgba(255, 255, 255, .03); }
+.tab.active { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 75%); color: #fff; text-shadow: var(--ab); }
+.tab.active::before { background: #F2F2F2; box-shadow: 2px 0 0 rgba(255, 59, 78, .7), -2px 0 0 rgba(59, 227, 255, .7); }
+.tab .dot, .item::before { filter: grayscale(.4); }
+#bar #nrWin button { color: #6E6E77; }
+#bar #nrWin button:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+#bar #nrWin button.x:hover { background: #FF3B4E; color: #fff; }
+
+/* ── боковая панель ── */
+#side { background: rgba(9, 9, 11, .95); border-right-color: var(--line); }
+#side section + section { border-top-color: var(--line); }
+#side h3 { color: #CFCFD4; }
+#side h3::before { color: var(--red); }
+.item:hover { background: rgba(255, 255, 255, .04); }
+.chip { color: #CFCFD4; }
+.chip:hover { background: rgba(255, 255, 255, .05); border-color: #8C8C95; color: #fff; }
+.mini:hover { color: #fff; border-color: #8C8C95; }
+.badge.pv { color: #F2F2F2; }
+.tool:hover { background: rgba(255, 255, 255, .04); color: #fff; }
+
+/* ── статус и прочее ── */
+#status { background: rgba(10, 10, 12, .97); }
+#status .sys { color: #8C8C95; text-shadow: var(--ab); }
+.glitch { color: rgba(255, 255, 255, .04); -webkit-text-stroke: 1px rgba(255, 255, 255, .5); text-shadow: 3px 0 0 rgba(255, 59, 78, .3), -3px 0 0 rgba(59, 227, 255, .3); }
+#attachBtn { background: rgba(10, 10, 12, .85); }
+.popup { box-shadow: inset 0 2px 0 #F2F2F2, 0 16px 40px rgba(0, 0, 0, .7); }
+dialog { background: radial-gradient(ellipse at 50% 0%, #19191E 0%, var(--bg-2) 70%); box-shadow: inset 0 2px 0 #F2F2F2; }
+dialog h2 { color: #fff; text-shadow: var(--ab); }
+dialog h2::before { color: var(--red); }
+dialog button.primary { background: #F2F2F2; border-color: #F2F2F2; color: #08080A; }
+dialog button.primary:hover { background: #fff; color: #000; box-shadow: 2px 0 0 rgba(255, 59, 78, .7), -2px 0 0 rgba(59, 227, 255, .7); }
+input[type=checkbox] { accent-color: #F2F2F2; }
+::-webkit-scrollbar-thumb:hover, .xterm-viewport::-webkit-scrollbar-thumb:hover { background: #8C8C95; background-clip: padding-box; }
+
+/* ── добивка: всё, что ещё было цветным ── */
+[style*="--c"] { --c: #E4E4E7 !important; }               /* ромбики профилей/вкладок/серверов — белые */
+.tab.active::before { box-shadow: 2px 0 0 rgba(255, 59, 78, .75), -2px 0 0 rgba(59, 227, 255, .75); }
+.item:hover::before, .tab.active .dot { box-shadow: 1px 0 0 rgba(255, 59, 78, .9), -1px 0 0 rgba(59, 227, 255, .9); }
+.tab.attn .dot { background: #fff; }
+.badge.px, .badge.pv { color: #CFCFD4; }
+#stPriv, #maskBtn.on, .tool.busy { color: #F2F2F2; }
+.tool.rec { background: #FF3B4E; color: #fff; }
+kbd { color: #E4E4E7; }
+.msg.ok, #pvRows .ok .st, #pvState.ok, #upDone .ud-h { color: #E4E4E7; }
+#upDone { border-left-color: #E4E4E7; }
+#pvRows .warn .st, #pvState.warn, #upReport .lk, .fs-auth { color: #BDBDC4; }
+.fs-auth { border-left-color: #BDBDC4; }
+#upReport .r.warn { border-left-color: #BDBDC4; }
+#upReport .r { border-left-color: #55555D; }
+.prog i { background: linear-gradient(90deg, #55555D, #F2F2F2); }
+.fs-row.d svg, .fs-row.d .nm, .fs-crumbs .cr:last-child, .pv-head, .fs-cols .on { color: #F2F2F2; }
+.popup .sw { background: #E4E4E7; }
+
+/* чат агента — непрозрачный: сквозь него не должен читаться терминал */
+#agentsPanel { background: #0A0A0C !important; }
+#side #agentsSec { flex: 1 1 120px; min-height: 118px; }
