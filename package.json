@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test": "node src-tauri/prepare-web.js && cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
